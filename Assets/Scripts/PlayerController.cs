@@ -244,6 +244,7 @@ namespace HuntNight
             running = kb != null && kb.leftShiftKey.isPressed && !crouching && inp.y > 0.1f;
             bool hunter = role == Role.Hunter;
             float speed = crouching ? 1.9f : running ? (hunter ? 6.8f : 5.4f) : (hunter ? 3.9f : 3.4f);
+            if (!hunter) speed *= SurvivorSpeedMult;
 
             Vector3 mv = transform.right * inp.x + transform.forward * inp.y;
             if (mv.sqrMagnitude > 1f) mv.Normalize();

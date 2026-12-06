@@ -127,7 +127,7 @@ namespace HuntNight
         public static Trap Create(Vector3 pos, Actor owner)
         {
             var go = new GameObject("Trap");
-            go.transform.position = new Vector3(pos.x, 0.03f, pos.z);
+            go.transform.position = pos + Vector3.up * 0.03f;   // pos is a floor point on the placer's own storey
             var parent = GameManager.I != null ? GameManager.I.PropsRoot : null;
             if (parent != null) go.transform.SetParent(parent, true);
             Gfx.Prim(PrimitiveType.Cylinder, go.transform, "Plate", Vector3.zero, new Vector3(.9f, .03f, .9f), Gfx.Mat(new Color(.15f, .15f, .15f), 0, .6f), false);

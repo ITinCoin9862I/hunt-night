@@ -8,6 +8,9 @@ namespace HuntNight
     {
         public static readonly List<Actor> All = new List<Actor>();
 
+        /// <summary>Survivor movement speed multiplier (walk, run, crouch), for the player and the Survivor bot.</summary>
+        public const float SurvivorSpeedMult = 1.1f;
+
         public Role role;
         public bool isPlayer;
         public float hp = 100f;
@@ -91,11 +94,40 @@ namespace HuntNight
             OnHidden(false, s);
         }
 
+        /// <summary>Floor point just in front of the actor, on the actor's own storey and never through a wall.</summary>
+        Vector3 TrapSpot()
+        {
+            Vector3 feet = transform.position;
+            Vector3 fwd = transform.forward; fwd.y = 0f;
+            if (fwd.sqrMagnitude < 1e-4f) fwd = Vector3.forward;
+            fwd.Normalize();
+
+            // Pull the trap back if a wall or prop is in the way at knee height.
+            float dist = 0.9f;
+            RaycastHit hit;
+            if (Physics.Raycast(feet + Vector3.up * 0.4f, fwd, out hit, dist + 0.45f, ~0, QueryTriggerInteraction.Ignore)
+                && hit.collider.GetComponentInParent<Actor>() == null)
+                dist = Mathf.Max(0f, hit.distance - 0.45f);
+
+            // Snap to the floor under that point (handles stairs), staying near the actor's feet height.
+            Vector3 p = feet + fwd * dist;
+            var hits = Physics.RaycastAll(p + Vector3.up * 1f, Vector3.down, 2.5f, ~0, QueryTriggerInteraction.Ignore);
+            float best = float.NegativeInfinity;
+            for (int i = 0; i < hits.Length; i++)
+            {
+                if (hits[i].collider.GetComponentInParent<Actor>() != null) continue;
+                if (hits[i].point.y > feet.y + 0.6f) continue;   // ignore table tops / overhangs
+                if (hits[i].point.y > best) best = hits[i].point.y;
+            }
+            p.y = best > float.NegativeInfinity ? best : feet.y;
+            return p;
+        }
+
         public void PlaceTrap()
         {
             if (traps <= 0 || hidden) return;
             traps--;
-            Trap.Create(transform.position + transform.forward * 0.9f, this);
+            Trap.Create(TrapSpot(), this);
             Burst(4f, 0.6f);
             if (isPlayer) GameManager.I.Toast("Trap armed (" + traps + " left)");
         }

@@ -164,7 +164,7 @@ namespace HuntNight
                 crouching = false;
                 holdT = 0f;
                 agent.isStopped = false;
-                agent.speed = 5.2f;
+                agent.speed = 5.2f * SurvivorSpeedMult;
                 if (traps > 0 && trapCd <= 0f && nd < 14f && nd > 2.5f) { PlaceTrap(); trapCd = 7f; }
                 if (hideTarget == null || hideTarget.occupant != null) hideTarget = FindHideSpot(nearest.transform.position);
                 if (hideTarget != null && nd > 4f)
@@ -183,7 +183,7 @@ namespace HuntNight
             hideTarget = null;
             bool sneak = nearest != null && nd < 28f;
             crouching = sneak;
-            agent.speed = sneak ? 1.9f : 3.3f;
+            agent.speed = (sneak ? 1.9f : 3.3f) * SurvivorSpeedMult;
 
             if (gm.KeysCollected < 3 || gm.TestMode)
             {
